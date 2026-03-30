@@ -1,0 +1,23 @@
+@startuml Standart Transferring deposit rates to the call center Context Diagram
+title  Standart Transferring deposit rates to the call center  Context Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "A user of Standart Bank")
+
+System_Ext(partnerСallСenter, "Partner call center")
+
+System(callCenter, "Call center", "Call center system", "React.js, Java Spring Boot, PostgreSQL")
+
+
+System(calcRateService, "Rate calc service", "Сервис расчёта и выгрузки итоговой ставки по депозитам", "Python")
+System_Ext(partnerSFTPserver, "Partner SFTP-server", "SFTP-сервер партнёрского кол-центра ", "SFTP")
+
+Rel(user, callCenter, "Звонок в кол-центр")
+Rel(user, partnerСallСenter, "Звонок в кол-центр")
+
+Rel(calcRateService, callCenter, "Выгрузка актуальной информации")
+Rel(calcRateService, partnerSFTPserver, "Выгрузка актуальной информации")
+Rel(partnerSFTPserver, partnerСallСenter, "Загрузка актуальной информации")
