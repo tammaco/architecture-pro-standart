@@ -1,0 +1,35 @@
+@startuml Standart Transferring deposit rates to the call center Container Diagram
+title  Standart Transferring deposit rates to the call center Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Container.puml
+
+Person(user, "User", "A user of Standart Bank")
+Person(сallCenterManager, "Call center manager")
+Person(сallCenterPartnerManager, "Call center partner manager")
+
+System_Ext(partnerСallСenter, "Partner call center")
+System_Ext(partnerSFTPserver, "Partner SFTP-server")
+
+Container_Boundary(StandartSystem, "Standart System") {
+
+  System(calcRateService, "Rate calc service", "Сервис расчёта и выгрузки итоговой ставки по депозитам", "Python")
+
+  System(callCenterUI, "Call center UI", "Интерфейс внутреннего кол-центра", "React.js")
+  System(callCenterService, "Call center service", "Сервис внутреннего кол-центра", "Java Spring Boot")
+  ContainerDb(callCenterDatabase, "Call center Database", "PostgreSQL", "Хранит данные по итоговым ставкам по депозитам")
+}
+
+Rel(user, сallCenterManager, "Звонок в кол-центр")
+Rel(user, сallCenterPartnerManager, "Звонок в кол-центр")
+
+Rel(сallCenterManager, callCenterUI, "Просмотр текущих ставок банка по депозитам")
+Rel(callCenterUI, callCenterService, "Load data")
+Rel(callCenterService, callCenterDatabase, "Read data", "SQL")
+
+Rel(сallCenterPartnerManager, partnerСallСenter, "Просмотр текущих ставок банка по депозитам")
+
+Rel(calcRateService, callCenterDatabase, "Выгрузка актуальной информации")
+Rel(calcRateService, partnerSFTPserver, "Выгрузка актуальной информации", "SFTP")
+Rel(partnerSFTPserver, partnerСallСenter, "Загрузка актуальной информации")

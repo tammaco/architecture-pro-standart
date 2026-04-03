@@ -1,0 +1,57 @@
+@startuml Standart Online Deposit Applications Container Diagram
+title  Standart Online Deposit Applications Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Container.puml
+
+Person(user, "User", "A user of Standart Bank")
+Person(branchManager, "Branch manager", "Менеджер в отделении")
+Person(lendingOfficer, "Менеджер отдела кредитования")
+Person(сallCenterManager, "Менеджер кол-центра")
+System_Ext(chb, "Credit history bureau", "Бюро кредитный историй")
+
+Container_Boundary(StandartSystem, "Standart System") {
+  System(Website, "Website", "Standart website")
+  System(InternetBanking, "Internet banking (monolith)", "Standart internet banking system")
+
+  System(creditService, "Credit service", "Service for creating credit applications", "C#")
+  ContainerDb(creditDatabase, "Credit Database", "MS SQL", "Хранит данные по заявкам на кредит")
+
+  System(cc, "Credit conveyor", "Система для обработки заявок на кредит", "Camunda")
+  ContainerDb(ccDatabase, "Credit conveyor Database", "Oracle")
+
+  System(css, "Credit scoring system", "Система кредитного скоринга", "Python, PostgreSQL")
+
+  System(absDeckstop, "ABS Deckstop UI", "Standart ABS Deckstop UI", "Delphi")
+  ContainerDb(absDatabase, "ABS Database", "Oracle", "Хранит данные по ")
+
+  System(callCenter, "Call center", "Call center system", "React.js, Java Spring Boot")
+  ContainerDb(callCenterDatabase, "Call center Database", "PostgreSQL", "Хранит данные клиентам, оставившим заяки на кредит")
+}
+
+Rel(user, Website, "Создание заявки на кредит", "HTTPS/REST")
+Rel(user, InternetBanking, "Создание заявки на кредит", "HTTPS/REST")
+Rel(user, branchManager, "Создание новой/работа с заполненной заявкой на кредит")
+
+Rel(branchManager, absDeckstop, "Сохранение заявки")
+Rel(Website, creditService, "Process api requests", "JSON/HTTPS")
+Rel(InternetBanking, creditService, "Process api requests", "JSON/HTTPS")
+Rel(lendingOfficer, cc, "Изучение деталей заявки")
+
+Rel(creditService, cc, "Синхронизация данных по заявкам", "HTTPS/REST")
+Rel(cc, ccDatabase, "Reads/Writes", "SQL")
+Rel(cc, css, "Определение рейтинга клиента", "HTTPS/REST")
+
+Rel(creditService, creditDatabase, "Reads/Writes", "SQL")
+Rel(absDeckstop, absDatabase, "Reads/Writes", "SQL")
+
+Rel(css, chb, "Получение данных для скоринга", "HTTPS/REST")
+Rel(css, absDatabase, "Получение данных для скоринга", "HTTPS/REST")
+
+Rel(creditDatabase, absDatabase, "Синхронизация данных по заявкам", "SQL-job")
+Rel(creditDatabase, callCenterDatabase, "Синхронизация данных по клиентам", "SQL-job")
+
+Rel(callCenterDatabase, callCenter, "Выгрузка данных по клиентам", "SQL")
+Rel(сallCenterManager, callCenter, "Получение списка клиентов для обзвона", "HTTPS/REST")
+Rel(сallCenterManager, user, "Звонок пользователю")

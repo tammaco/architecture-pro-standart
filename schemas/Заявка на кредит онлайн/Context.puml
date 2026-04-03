@@ -1,0 +1,38 @@
+@startuml Standart Online Credit Applications Context Diagram
+title  Standart Online Credit Applications Context Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "A user of Standart Bank")
+Person(branchManager, "Branch manager", "Менеджер в отделении")
+
+System(Website, "Website", "Standart website", "PHP, React.js")
+System(InternetBanking, "Internet banking", "Standart internet banking", "ASP.NET MVC, MS SQL")
+
+System(creditService, "Credit service", "Service for creating credit applications", "C#")
+System(ABS, "ABS", "Standart ABS system", "Delphi, Oracle")
+System(cc, "Credit conveyor", "Система для обработки заявок на кредит", "Camunda")
+
+System(callCenter, "Call center", "Call center system", "React.js, Java Spring Boot, PostgreSQL")
+System(SMSgateway, "Telecom operator SMS gateway")
+
+Rel(user, Website, "Создание заявки на кредит")
+Rel(user, InternetBanking, "Создание заявки на кредит")
+Rel(user, branchManager, "Создание новой/работа с заполненной заявкой на кредит")
+
+Rel(branchManager, ABS, "Сохранение заявки")
+Rel(Website, creditService, "Сохранение заявки")
+Rel(InternetBanking, creditService, "Сохранение заявки")
+
+Rel(ABS, cc, "Загрузка заявок от менеджеров в отделении", "HTTPS/REST")
+Rel(creditService, cc, "Загрузка заявок, созданных на сайте или в интернет-банке")
+
+Rel(creditService, callCenter, "Выгрузка созданных заявок")
+Rel(creditService, SMSgateway, "Выгрузка состояний по заявке")
+
+Rel(ABS, creditService, "Выгрузка данных о процессе заявки")
+
+Rel(SMSgateway, user, "Отправка уведомлений о процессе рассмотрения заявки")
+Rel(callCenter, user, "Звонок пользователю")
